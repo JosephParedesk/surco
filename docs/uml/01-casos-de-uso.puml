@@ -1,0 +1,89 @@
+@startuml 01-casos-de-uso
+!include estilo.iuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle default
+skinparam nodesep 10
+skinparam ranksep 70
+skinparam linetype polyline
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+
+
+actor "Visitante" as Visitante
+actor "Asociación de\nproductores" as Asociacion
+actor "Productor" as Productor
+actor "Administrador\n(equipo del proyecto)" as Admin
+
+Productor -up-|> Visitante
+Admin -up-|> Productor
+
+rectangle "Surco" {
+
+  package "Consulta abierta" {
+    usecase "Ver los precios de hoy\n(HU-01)" as UC01
+    usecase "Buscar y filtrar precios\n(HU-02)" as UC02
+    usecase "Ver el historial de un producto\n(HU-03)" as UC03
+    usecase "Ver si un precio está confirmado\no conviene revisarlo (HU-11)" as UC11
+    usecase "Compartir un precio por WhatsApp\n(HU-17)" as UC17
+    usecase "Consultar la ayuda\n(HU-07)" as UC07
+    usecase "Escribir al equipo por WhatsApp\n(RF-36)" as RF36
+    usecase "Calificar una funcionalidad\n(RF-34)" as RF34
+    usecase "Ajustar letra y contraste\n(HU-18)" as UC18
+    usecase "Consultar el tablero web\n(HU-10)" as UC10
+    usecase "Descargar el informe en Excel o PDF\n(HU-10)" as UC10b
+  }
+
+  package "Requiere cuenta" {
+    usecase "Iniciar sesión\n(HU-05)" as UC05
+    usecase "Registrar un precio\n(HU-04 · HU-08)" as UC04
+    usecase "Agregar un producto nuevo\n(HU-14)" as UC14
+    usecase "Corregir o borrar un precio propio\n(HU-15)" as UC15
+    usecase "Marcar mis productos\n(HU-16)" as UC16
+    usecase "Recibir aviso de cambio de precio\n(HU-13)" as UC13
+    usecase "Registrar un precio sin señal\n(HU-12)" as UC12
+  }
+
+  package "Administración" {
+    usecase "Crear la cuenta de un productor\n(HU-06)" as UC06
+    usecase "Ver las cuentas y la constancia\nde autorización (Ley 1581)" as ADM1
+    usecase "Restablecer una contraseña" as ADM2
+    usecase "Borrar un precio equivocado\nde cualquier persona" as ADM3
+    usecase "Ver el monitoreo de uso\n(RF-35)" as RF35
+  }
+}
+
+Visitante -- UC01
+Visitante -- UC02
+Visitante -- UC03
+Visitante -- UC11
+Visitante -- UC17
+Visitante -- UC07
+Visitante -- RF36
+Visitante -- RF34
+Visitante -- UC18
+
+Asociacion -- UC10
+Asociacion -- UC10b
+
+Productor -- UC05
+Productor -- UC04
+Productor -- UC14
+Productor -- UC15
+Productor -- UC16
+Productor -- UC13
+Productor -- UC12
+
+Admin -- UC06
+Admin -- ADM1
+Admin -- ADM2
+Admin -- ADM3
+Admin -- RF35
+
+UC04 ..> UC05 : <<include>>
+UC12 ..> UC04 : <<extend>>
+
+
+@enduml

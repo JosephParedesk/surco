@@ -1,0 +1,68 @@
+@startuml 04a-puertos-precios
+!include estilo.iuml
+left to right direction
+
+
+class CasoUsoRegistrarPrecio {
+  +{static} MAXIMO_SIN_SENAL : Duration
+  +ejecutar(nuevo, autor) : PrecioReportado
+}
+class CasoUsoConsultarPrecios {
+  +{static} MAXIMO : int
+  +ejecutar(idProducto) : List<PrecioReportado>
+}
+class CasoUsoCorregirPrecio {
+  +ejecutar(idRegistro, precio, tendencia, autor) : PrecioReportado
+}
+class CasoUsoBorrarPrecio {
+  +ejecutar(idRegistro, autor) : void
+}
+class CasoUsoBorrarPrecioDeCualquiera {
+  +ejecutar(idRegistro, quienBorra) : void
+}
+class CasoUsoConsultarCatalogo {
+  +ejecutar() : Catalogo
+}
+class CasoUsoCrearProducto {
+  +ejecutar(nombre, idCategoria, idUnidadDefecto, emoji, autor) : Producto
+}
+
+interface RepositorioRegistroPrecio <<interface>> {
+  +guardar(registro, claveEnvio) : RegistroPrecio
+  +porClaveEnvio(idUsuario, claveEnvio) : Optional<RegistroPrecio>
+  +ultimo(idProducto, idMercado, idUnidad) : Optional<RegistroPrecio>
+  +porId(id) : Optional<RegistroPrecio>
+  +eliminar(id) : void
+  +ultimos(maximo) : List<RegistroPrecio>
+  +ultimosDeProducto(idProducto, maximo) : List<RegistroPrecio>
+}
+interface RepositorioCatalogo <<interface>> {
+  +consultar() : Catalogo
+  +buscarProductoPorNombreNormalizado(nombreNormalizado) : Optional<Producto>
+  +guardarProducto(producto) : Producto
+  +emojiDeCategoria(idCategoria) : Optional<String>
+}
+interface RepositorioUsuario <<interface>> {
+  +nombresPorId(ids) : Map<Long, String>
+  +esAdmin(idUsuario) : boolean
+}
+class PermisoAdministrador <<utility>> {
+  +{static} exigir(usuarios, quien) : void
+}
+interface AvisadorDePrecios <<interface>> {
+  +precioNuevo(registro) : void
+}
+
+CasoUsoRegistrarPrecio ..> RepositorioRegistroPrecio
+CasoUsoRegistrarPrecio ..> AvisadorDePrecios
+CasoUsoConsultarPrecios ..> RepositorioRegistroPrecio
+CasoUsoConsultarPrecios ..> RepositorioUsuario
+CasoUsoCorregirPrecio ..> RepositorioRegistroPrecio
+CasoUsoBorrarPrecio ..> RepositorioRegistroPrecio
+CasoUsoBorrarPrecioDeCualquiera ..> RepositorioRegistroPrecio
+CasoUsoBorrarPrecioDeCualquiera ..> PermisoAdministrador : exige que sea\nadministrador
+PermisoAdministrador ..> RepositorioUsuario
+CasoUsoConsultarCatalogo ..> RepositorioCatalogo
+CasoUsoCrearProducto ..> RepositorioCatalogo
+
+@enduml

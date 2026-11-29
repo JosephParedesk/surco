@@ -1,0 +1,41 @@
+@startuml 08-despliegue
+!include estilo.iuml
+
+
+node "Teléfono Android del productor" <<device>> as TEL {
+  artifact "app-release.apk" as APK
+}
+
+node "Computador de la asociación" <<device>> as PC {
+  node "Navegador web" <<execution environment>> as NAV {
+    artifact "tablero\n(JavaScript + WebAssembly)" as TAB
+  }
+}
+
+cloud "Vercel · plan gratuito" <<CDN>> as VERCEL {
+  artifact "build/web\n(sitio estático)" as SITIO
+}
+
+cloud "Render · plan gratuito\n0,1 CPU · 512 MB" <<PaaS>> as RENDER {
+  node "Contenedor Docker\neclipse-temurin:21-jre" <<execution environment>> as DOCKER {
+    artifact "app.jar\n(Spring Boot 4.1)" as JAR
+  }
+}
+
+cloud "Neon · plan gratuito\nAWS us-east-1" <<DBaaS>> as NEON {
+  database "PostgreSQL 18.6\nendpoint directo" as PG
+}
+
+cloud "Google" as GOOGLE {
+  node "Firebase Cloud Messaging" <<external>> as FCMN
+}
+
+APK --> JAR : HTTPS 443
+NAV --> SITIO : HTTPS 443\n(descarga el sitio)
+TAB --> JAR : HTTPS 443\n(CORS)
+JAR --> PG : JDBC + TLS 5432\n(migraciones Flyway al arrancar)
+JAR --> FCMN : HTTPS
+FCMN ..> APK : push
+JAR ..> JAR : GET /api/salud cada 10 min,\nde 6 a 22 h (hora de Bogotá)
+
+@enduml

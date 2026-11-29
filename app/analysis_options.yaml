@@ -1,0 +1,13 @@
+# Reglas de flutter_lints más algunas de «Código limpio» que el proyecto ya cumple y que no se deben
+# perder: imports ordenados, variables que no cambian marcadas final, comillas simples, tipos de
+# retorno declarados, futuros que no se esperan sin decirlo y capturas que dicen qué esperan.
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_catches_without_on_clauses
+    - directives_ordering
+    - prefer_final_locals
+    - prefer_single_quotes
+    - unawaited_futures

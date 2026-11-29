@@ -1,0 +1,10 @@
+# Lo que no tiene por qué viajar al servidor de compilación.
+target/
+.git/
+.gitignore
+*.md
+crear-base-postgres.sql
+
+# Nunca: son secretos y además la imagen quedaría con ellos dentro para siempre.
+*firebase-adminsdk*.json
+google-services.json

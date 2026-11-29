@@ -1,0 +1,66 @@
+# Integración continua (práctica XP): cada push y pull request corre el análisis, todas las pruebas
+# y, además, compila la aplicación como se entrega.
+#
+# Compilar importa: `flutter analyze` y `flutter test` no empaquetan nada, así que un asset mal
+# declarado en el pubspec o un plugin de Android que no resuelve pasan el análisis y las pruebas, y
+# solo revientan el día que uno va a sacar el APK.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Las dos aplicaciones Flutter, cada una independiente de la otra y cada una compilada
+        # como se entrega: la móvil en APK y el tablero en sitio web.
+        include:
+          - paquete: app
+            construir: apk --release
+          - paquete: tablero
+            construir: web --release
+    defaults:
+      run:
+        working-directory: ${{ matrix.paquete }}
+    steps:
+      - uses: actions/checkout@v5
+      # El APK lo arma Gradle, que necesita Java. El tablero web no lo necesita.
+      - uses: actions/setup-java@v5
+        if: matrix.paquete == 'app'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      # Firebase (avisos de precio, HU-13) necesita android/app/google-services.json para compilar el
+      # APK. No está en el repositorio: sale del secreto GOOGLE_SERVICES_JSON de GitHub.
+      - name: google-services.json
+        if: matrix.paquete == 'app'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build ${{ matrix.construir }}
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B test

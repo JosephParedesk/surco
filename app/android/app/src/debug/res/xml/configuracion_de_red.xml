@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo para compilaciones de depuración (flutter run): permite http contra cualquier servidor, que
+  es lo que hace falta para probar desde un celular contra la IP del computador. La versión que se
+  entrega usa el archivo de src/main, que exige https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -1,0 +1,71 @@
+@startuml 06-paquetes
+!include estilo.iuml
+skinparam packageStyle folder
+skinparam nodesep 30
+skinparam ranksep 45
+
+
+package "Clientes · Flutter 3.41 / Dart 3.11\n(aplicación móvil y tablero web)" as CLI {
+  package "presentation" as presentacion {
+  }
+  package "estado" as estado {
+  }
+  package "ui" as cui {
+  }
+  package "domain" as cdominio {
+    package "model" as cmodel {
+    }
+    package "usecase" as cusecase {
+    }
+    package "gateways" as cgateways {
+    }
+  }
+  package "data" as datos {
+    package "api" as capi {
+    }
+    package "mapper" as cmapper {
+    }
+    package "local" as clocal {
+    }
+  }
+}
+
+package "API REST · Spring Boot 4.1 / Java 21" as API {
+  package "application" as aplicacion {
+    package "config" as sconfig {
+    }
+  }
+  package "infraestructure" as infra {
+    package "entry_points" as sentry {
+    }
+    package "driver_adapters" as sdriver {
+    }
+    package "security" as ssecurity {
+    }
+    package "mantenimiento" as smant {
+    }
+  }
+  package "domain" as sdominio {
+    package "model" as smodel {
+    }
+    package "usecase" as susecase {
+    }
+    package "gateways" as sgateways {
+    }
+  }
+}
+
+presentacion ..> estado : <<use>>
+presentacion ..> cui : <<use>>
+estado ..> cdominio : <<use>>
+estado ..> datos : <<use>>
+datos ..> cgateways : implementa
+
+aplicacion ..> sdominio : <<use>>
+aplicacion ..> infra : <<use>>
+sentry ..> susecase : <<use>>
+sdriver ..> sgateways : implementa
+
+capi ..> sentry : HTTPS · JSON
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml 07-componentes
+!include estilo.iuml
+skinparam componentStyle uml2
+
+
+package "Clientes" {
+  component "Aplicación móvil\nsurco (Android)" as MOV
+  component "Tablero web\ntablero (Flutter web)" as WEB
+}
+
+component "API REST" as API {
+  portin "HTTPS / JSON" as PUERTO
+
+  component "entry_points" as EP {
+  }
+  note right of EP
+    ControladorAutenticacion · ControladorCatalogo
+    ControladorPrecios · ControladorAdmin
+    ControladorMonitoreo · ControladorSalud
+  end note
+
+  component "security\n(JWT HS256 · BCrypt)" as SEC
+  component "domain\n(casos de uso y reglas)" as DOM
+  component "driver_adapters\n(JPA · FCM · memoria)" as AD
+  component "mantenimiento\n(MantenerDespierto)" as MANT
+}
+
+database "PostgreSQL 18\nesquema Flyway V1 a V8" as BD
+component "Firebase Cloud Messaging" <<external>> as FCM
+
+MOV --> PUERTO
+WEB --> PUERTO
+PUERTO --> EP
+EP --> SEC
+EP --> DOM
+DOM --> AD : a través de\nlos gateways
+AD --> BD : JDBC / SQL
+AD --> FCM : firebase-admin
+FCM ..> MOV : push al tema\nproducto-{id}
+MANT ..> PUERTO : GET /api/salud\ncada 10 minutos
+
+@enduml

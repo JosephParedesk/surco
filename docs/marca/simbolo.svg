@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Surco: campo arado visto de frente con un brote. Fuente de los íconos de la app y del tablero. -->
+  <circle cx="256" cy="256" r="256" fill="#C2410C"/>
+  <clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath>
+  <g clip-path="url(#c)" fill="none" stroke-linecap="round">
+    <path d="M-20 360 Q256 250 532 360" stroke="#FFF7ED" stroke-width="34"/>
+    <path d="M-20 440 Q256 330 532 440" stroke="#FED7AA" stroke-width="34"/>
+    <path d="M-20 520 Q256 410 532 520" stroke="#FDBA74" stroke-width="34"/>
+  </g>
+  <path d="M256 300 V176" stroke="#FFF7ED" stroke-width="22" stroke-linecap="round"/>
+  <path d="M256 214 C214 214 178 188 172 140 C220 138 252 166 256 214 Z" fill="#A3E635"/>
+  <path d="M256 186 C292 186 324 160 330 116 C288 114 260 140 256 186 Z" fill="#84CC16"/>
+</svg>

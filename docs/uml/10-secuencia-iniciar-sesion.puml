@@ -1,0 +1,48 @@
+@startuml 10-secuencia-iniciar-sesion
+!include estilo.iuml
+autonumber
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 220
+
+
+actor "Productor" as Pro
+participant ":AplicacionMovil" as App
+participant ":ControladorAutenticacion" as Ctrl
+participant ":CasoUsoIniciarSesion" as Caso
+participant ":RepositorioIntentos" as Int
+participant ":RepositorioCuentaAcceso" as Cta
+participant ":CifradorClaves\n:GeneradorToken" as Seg
+
+Pro -> App : celular y contraseña
+App -> Ctrl : POST /api/auth/login
+activate Ctrl
+Ctrl -> Caso : ejecutar(telefono, clave)
+activate Caso
+Caso -> Int : de(telefono)
+Int --> Caso : intentos fallidos
+alt cinco fallos en quince minutos
+  Caso --> Ctrl : DEMASIADOS_INTENTOS
+  Ctrl --> App : 429 Too Many Requests
+else dentro del límite
+  Caso -> Cta : buscarPorTelefono(telefono)
+  Cta --> Caso : cuenta con el hash
+  Caso -> Seg : coincide(clave, hash)
+  Seg --> Caso : verdadero o falso
+  alt clave incorrecta
+    Caso -> Int : guardar(telefono, intentos + 1)
+    Caso --> Ctrl : CREDENCIALES_INVALIDAS
+    Ctrl --> App : 401 Unauthorized
+  else clave correcta
+    Caso -> Int : limpiar(telefono)
+    Caso -> Seg : generar(usuario)
+    Seg --> Caso : token HS256 de treinta días
+    Caso --> Ctrl : Sesion
+    Ctrl --> App : 200 OK con token y usuario
+    App -> App : guarda la sesión en el teléfono
+    App --> Pro : entra a la aplicación
+  end
+end
+deactivate Caso
+deactivate Ctrl
+
+@enduml

@@ -1,0 +1,56 @@
+@startuml 09-secuencia-registrar
+!include estilo.iuml
+autonumber
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 230
+
+' Registrar un precio (HU-04 y HU-08), con señal o sin ella (HU-12).
+
+actor "Productor" as Pro
+participant ":AplicacionMovil" as App
+participant ":PreciosSinSenal" as Cola
+participant ":ControladorPrecios" as Ctrl
+participant ":CasoUsoRegistrarPrecio" as Caso
+participant ":RepositorioRegistroPrecio" as Repo
+participant ":AvisadorFcm" as FCM
+
+Pro -> App : producto, mercado, unidad y precio
+App -> App : valida que el precio sea mayor que cero
+App -> Cola : nuevaClave()
+Cola --> App : clave de envío (UUID)
+App -> Ctrl : POST /api/precios con token Bearer,\nclaveEnvio y vendidoEn
+activate Ctrl
+alt hay señal y el servidor responde
+  Ctrl -> Ctrl : verifica firma HS256 y vigencia
+  Ctrl -> Caso : ejecutar(NuevoPrecio, autor)
+  activate Caso
+  Caso -> Repo : porClaveEnvio(autor, claveEnvio)
+  alt ese precio ya había llegado
+    Repo --> Caso : el mismo registro: no se duplica
+  else es un precio nuevo
+    Caso -> Caso : fecha de venta: si es futura, ahora;\nde más de 7 días, PRECIO_MUY_VIEJO
+    Caso -> Repo : ultimo(producto, mercado, unidad)
+    Repo --> Caso : precio anterior, si lo hay
+    opt el productor no marcó la tendencia
+      Caso -> Caso : Tendencia.calcular(precio, anterior)
+    end
+    Caso -> Repo : guardar(RegistroPrecio, claveEnvio)
+    Repo --> Caso : registro con id y fecha
+    Caso ->> FCM : precioNuevo(registro)
+    note over Caso, FCM : el aviso no propaga errores
+  end
+  Caso --> Ctrl : PrecioReportado
+  deactivate Caso
+  Ctrl --> App : 201 Created
+  App --> Pro : «Precio guardado»
+else sin señal o error 5xx
+  Ctrl --> App : sin respuesta
+  deactivate Ctrl
+  App -> Cola : guardar(PrecioPendiente)
+  App --> Pro : «Guardado en su celular»
+  ...al abrir la aplicación, cada 45 segundos o al volver a ella...
+  Cola -> Ctrl : el mismo POST, con la misma claveEnvio\ny la hora en que se guardó
+  note right of Cola : si la respuesta se pierde otra vez,\nel reenvío tampoco duplica el precio
+end
+
+@enduml

@@ -1,0 +1,53 @@
+# Plano de despliegue del servidor en Render.
+#
+# Solo declara la API. La base de datos NO va aquí a propósito: el PostgreSQL gratuito de Render
+# se borra a los 30 días, y este proyecto tiene que seguir en pie hasta la sustentación. La base
+# vive en Neon, cuyo plan gratuito no caduca, y se conecta con SPRING_DATASOURCE_URL.
+#
+# Los valores marcados con `sync: false` no se guardan en el repositorio: se escriben a mano en
+# el panel de Render. Son las claves. Ver docs/despliegue.md.
+
+services:
+  - type: web
+    name: surco-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+
+    # Render consulta esta ruta para saber si el servicio quedó arriba. Es la única que responde
+    # sin tocar la base de datos, así que un problema de la base no se confunde con uno del
+    # servidor.
+    healthCheckPath: /api/salud
+
+    envVars:
+      # --- Base de datos (Neon) ---------------------------------------------------------
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+
+      # --- Seguridad --------------------------------------------------------------------
+      # Mínimo 32 caracteres. Si cambia, todas las sesiones abiertas dejan de servir.
+      - key: APP_JWT_SECRETO
+        sync: false
+      # Desde qué direcciones puede llamar un navegador. Separadas por coma, sin barra final.
+      - key: APP_CORS_ORIGENES
+        sync: false
+
+      # --- Latido para que el servicio no se duerma -------------------------------------
+      # La dirección pública de este mismo servicio + /api/salud. Vacía lo deja apagado.
+      - key: APP_KEEPALIVE_URL
+        sync: false
+      - key: APP_KEEPALIVE_DESDE_HORA
+        value: "6"
+      - key: APP_KEEPALIVE_HASTA_HORA
+        value: "22"
+
+      # --- Avisos de precio -------------------------------------------------------------
+      # Ruta del archivo secreto de Firebase que se sube en Render (Secret Files). Si se deja
+      # vacía, los avisos quedan apagados y el resto funciona igual.
+      - key: FCM_CREDENCIALES
+        value: /etc/secrets/firebase.json

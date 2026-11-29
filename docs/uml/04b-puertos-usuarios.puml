@@ -1,0 +1,81 @@
+@startuml 04b-puertos-usuarios
+!include estilo.iuml
+left to right direction
+
+
+class CasoUsoIniciarSesion {
+  +ejecutar(telefono, clave) : Sesion
+}
+class CasoUsoCrearCuenta {
+  +ejecutar(nombre, telefono, clave, autorizaDatos) : Sesion
+}
+class CasoUsoCrearCuentaDeProductor {
+  +ejecutar(quienCrea, nombre, telefono, clave, autorizacionFirmada) : CuentaResumen
+}
+class CasoUsoListarCuentas {
+  +ejecutar(quienPregunta) : List<CuentaResumen>
+}
+class CasoUsoRestablecerClave {
+  +ejecutar(quienCambia, idUsuario, claveNueva) : void
+}
+
+class AltaDeCuenta <<package>> {
+  +crear(nombre, telefono, clave, autorizo) : CuentaAcceso
+}
+class PermisoAdministrador <<utility>> {
+  +{static} exigir(usuarios, quien) : void
+}
+
+interface RepositorioCuentaAcceso <<interface>> {
+  +existeTelefono(telefono) : boolean
+  +crear(usuario, claveHash, autorizacion) : CuentaAcceso
+  +buscarPorTelefono(telefono) : Optional<CuentaAcceso>
+  +listar() : List<CuentaResumen>
+  +cambiarClave(idUsuario, claveHash) : Optional<Usuario>
+}
+interface RepositorioUsuario <<interface>> {
+  +nombresPorId(ids) : Map<Long, String>
+  +esAdmin(idUsuario) : boolean
+}
+interface RepositorioIntentos <<interface>> {
+  +de(telefono) : IntentosFallidos
+  +guardar(telefono, intentos) : void
+  +limpiar(telefono) : void
+}
+interface CifradorClaves <<interface>> {
+  +encriptar(clave) : String
+  +coincide(clave, hash) : boolean
+}
+interface GeneradorToken <<interface>> {
+  +generar(usuario) : String
+}
+
+CasoUsoIniciarSesion ..> RepositorioCuentaAcceso
+CasoUsoIniciarSesion ..> RepositorioIntentos
+CasoUsoIniciarSesion ..> CifradorClaves
+CasoUsoIniciarSesion ..> GeneradorToken
+
+CasoUsoCrearCuenta ..> AltaDeCuenta
+CasoUsoCrearCuenta ..> GeneradorToken
+
+CasoUsoCrearCuentaDeProductor ..> AltaDeCuenta
+CasoUsoCrearCuentaDeProductor ..> PermisoAdministrador
+AltaDeCuenta ..> RepositorioCuentaAcceso
+AltaDeCuenta ..> CifradorClaves
+PermisoAdministrador ..> RepositorioUsuario
+
+CasoUsoListarCuentas ..> RepositorioCuentaAcceso
+CasoUsoListarCuentas ..> PermisoAdministrador
+
+CasoUsoRestablecerClave ..> RepositorioCuentaAcceso
+CasoUsoRestablecerClave ..> PermisoAdministrador
+CasoUsoRestablecerClave ..> RepositorioIntentos
+CasoUsoRestablecerClave ..> CifradorClaves
+
+note bottom of CasoUsoCrearCuenta
+  Registro abierto. En el piloto está
+  apagado (app.registro.abierto = false):
+  las cuentas las crea el administrador.
+end note
+
+@enduml

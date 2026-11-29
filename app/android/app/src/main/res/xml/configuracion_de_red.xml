@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Versión de entrega: la aplicación solo habla http con el computador de desarrollo (localhost y
+  10.0.2.2, que es como el emulador de Android llega al computador). Contra cualquier otro servidor
+  exige https, para que el token de sesión y la contraseña no viajen en claro por la red del
+  mercado.
+
+  En las compilaciones de depuración este mismo archivo se reemplaza por el de src/debug, que sí
+  permite http, para poder probar contra la IP del computador en la red de la casa.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

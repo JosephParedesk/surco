@@ -1,0 +1,83 @@
+# Entrega: al marcar una versión con una etiqueta (por ejemplo v1.1.0), GitHub compila el APK y lo
+# publica en Releases, listo para que el productor lo descargue e instale.
+#
+# Es la práctica XP de entregas pequeñas y frecuentes: durante el piloto va a haber que entregar
+# versiones corregidas varias veces, y mandar el archivo a mano por WhatsApp es justo el trabajo
+# repetitivo que conviene automatizar.
+#
+#   git tag v1.1.0 && git push origin v1.1.0
+name: Entrega
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  # Para crear el Release y subirle el APK.
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # La etiqueta y la versión del pubspec tienen que decir lo mismo. Si no, el APK quedaría con
+      # un número de versión distinto del de la entrega y los celulares no lo verían como una
+      # actualización, porque Android se guía por lo que trae el APK y no por el nombre del tag.
+      - name: La etiqueta coincide con la versión de la app
+        run: |
+          etiqueta="${GITHUB_REF_NAME#v}"
+          pubspec=$(grep '^version:' app/pubspec.yaml | cut -d' ' -f2 | cut -d'+' -f1)
+          if [ "$etiqueta" != "$pubspec" ]; then
+            echo "La etiqueta es $GITHUB_REF_NAME pero app/pubspec.yaml dice $pubspec."
+            echo "Suba la versión en el pubspec (nombre y número de compilación) y vuelva a etiquetar."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+
+      # Firebase (avisos de precio, HU-13) necesita android/app/google-services.json para compilar el
+      # APK. No está en el repositorio: sale del secreto GOOGLE_SERVICES_JSON de GitHub, igual que en ci.yml.
+      - name: google-services.json
+        working-directory: app
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+      - name: Pruebas antes de entregar
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test
+
+      # API_URL es una variable del repositorio (Settings -> Variables). Si está vacía, la app usa
+      # la dirección por defecto, que sirve para el emulador pero no para un celular de verdad.
+      - name: Compilar el APK
+        working-directory: app
+        run: flutter build apk --release --dart-define=API_URL=${{ vars.API_URL }}
+
+      - name: Publicar el APK en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="surco-${GITHUB_REF_NAME}.apk"
+          cp app/build/app/outputs/flutter-apk/app-release.apk "$apk"
+          gh release create "$GITHUB_REF_NAME" "$apk" \
+            --title "Surco $GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes-file - <<'FIN'
+          Descargue el archivo `.apk` y ábralo en el celular para instalar la aplicación.
+
+          Android va a avisar que viene de un origen desconocido: hay que permitir la instalación
+          para esta vez, porque la aplicación no está publicada en Play Store.
+          FIN

@@ -1,0 +1,14 @@
+' Estilo común de todos los diagramas: blanco y negro y en Times New Roman, como la monografía
+' (APA 7). Se incluye desde cada .puml con !include estilo.iuml; no se renderiza solo.
+!theme plain
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam dpi 150
+skinparam shadowing false
+skinparam roundCorner 6
+skinparam ArrowColor #000000
+skinparam classAttributeIconSize 0
+skinparam stereotypeCBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #F2F2F2
+skinparam noteBorderColor #000000
+hide circle

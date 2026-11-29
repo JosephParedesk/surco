@@ -1,0 +1,17 @@
+# IDE y sistema operativo (cada proyecto tiene su propio .gitignore en backend/, nucleo/, app/ y tablero/)
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Archivos de bloqueo que Word y Excel dejan mientras un documento esta abierto.
+~$*
+
+# Skills de agentes instaladas con "neon skills": son herramientas de desarrollo, no
+# parte del proyecto. Se reinstalan con el comando cuando hagan falta.
+.claude/skills/
+skills-lock.json
+
+# Datos personales de los productores del simulador: nunca al repositorio.
+tools/simulador/productores.json

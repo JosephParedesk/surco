@@ -1,0 +1,119 @@
+@startuml 11-entidad-relacion
+!include estilo.iuml
+
+left to right direction
+
+entity "usuario" as USUARIO {
+  * id_usuario : bigint <<PK>>
+  --
+  * nombre : varchar(100)
+  * telefono : varchar(15) <<UK>>
+  * autorizacion_datos : boolean
+  fecha_autorizacion : timestamp
+  politica_version : varchar(20)
+  * es_admin : boolean
+}
+
+entity "cuenta_acceso" as CUENTA {
+  * id_usuario : bigint <<PK, FK>>
+  --
+  * clave_hash : varchar(100) (BCrypt)
+  * fecha_creacion : timestamp
+}
+
+entity "categoria" as CATEGORIA {
+  * id_categoria : bigint <<PK>>
+  --
+  * nombre : varchar(60)
+  * emoji : varchar(16)
+}
+
+entity "unidad" as UNIDAD {
+  * id_unidad : bigint <<PK>>
+  --
+  * nombre_singular : varchar(40)
+  * nombre_plural : varchar(40)
+}
+
+entity "mercado" as MERCADO {
+  * id_mercado : bigint <<PK>>
+  --
+  * nombre : varchar(100)
+  direccion : varchar(150)
+}
+
+entity "producto" as PRODUCTO {
+  * id_producto : bigint <<PK>>
+  --
+  * nombre : varchar(60)
+  * nombre_normalizado : varchar <<UK>>
+  * emoji : varchar(16)
+  * id_categoria : bigint <<FK>>
+  * id_unidad_defecto : bigint <<FK>>
+  creado_por : bigint <<FK>>
+  fecha_creacion : timestamp
+}
+
+entity "registro_precio" as REGISTRO {
+  * id_registro : bigint <<PK>>
+  --
+  * id_producto : bigint <<FK>>
+  * id_mercado : bigint <<FK>>
+  * id_usuario : bigint <<FK>>
+  * id_unidad : bigint <<FK>>
+  * precio : int (CHECK > 0)
+  * tendencia : varchar(5)
+  * fecha_registro : timestamp
+  clave_envio : varchar(36)
+}
+
+note bottom of REGISTRO
+  V8 (HU-12): índice único
+  (id_usuario, clave_envio), para que un
+  precio enviado dos veces quede una sola.
+end note
+
+entity "palabra_emoji" as PALABRA {
+  * palabra : varchar <<PK>>
+  --
+  * emoji : varchar
+}
+
+entity "evento_uso" as EVENTO {
+  * id_evento : bigint <<PK>>
+  --
+  * tipo : varchar(30)
+  * origen : varchar(10)
+  * dispositivo : varchar(40)
+  id_usuario : bigint <<FK>>
+  id_producto : bigint <<FK>>
+  id_mercado : bigint <<FK>>
+  detalle : varchar(60)
+  * fecha : timestamp
+}
+
+entity "calificacion" as CALIFICACION {
+  * id_calificacion : bigint <<PK>>
+  --
+  * funcionalidad : varchar(30)
+  * estrellas : int (CHECK 1 a 5)
+  comentario : varchar(500)
+  * dispositivo : varchar(40)
+  id_usuario : bigint <<FK>>
+  * fecha : timestamp
+}
+
+USUARIO ||--o| CUENTA : tiene credenciales
+USUARIO ||--o{ REGISTRO : reporta
+USUARIO |o--o{ PRODUCTO : crea (HU-14)
+CATEGORIA ||--o{ PRODUCTO : clasifica
+UNIDAD ||--o{ PRODUCTO : mide por defecto
+PRODUCTO ||--o{ REGISTRO : tiene precios
+MERCADO ||--o{ REGISTRO : se registra en
+UNIDAD ||--o{ REGISTRO : se mide en
+USUARIO |o--o{ EVENTO : realiza
+PRODUCTO |o--o{ EVENTO : se consulta
+MERCADO |o--o{ EVENTO : se filtra
+USUARIO |o--o{ CALIFICACION : califica
+
+@enduml

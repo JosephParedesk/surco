@@ -1,0 +1,94 @@
+@startuml 05a-clases-flutter-catalogo
+!include estilo.iuml
+
+
+class Catalogo {
+  +categorias : List<Categoria>
+  +unidades : List<Unidad>
+  +mercados : List<Mercado>
+  +productos : List<Producto>
+  +palabrasEmoji : Map<String, String>
+  +productoPorId(id : Object?) : Producto?
+  +buscar(texto : String, categoria : Categoria?) : List<Producto>
+}
+
+class Producto {
+  +id : int
+  +nombre : String
+  +emoji : String
+  +categoria : Categoria
+}
+
+class Categoria {
+  +id : int
+  +nombre : String
+  +emoji : String
+}
+
+class Unidad {
+  +id : int
+  +singular : String
+  +plural : String
+  +emoji : String
+}
+
+class Mercado {
+  +id : int
+  +nombre : String
+}
+
+class RegistroPrecio {
+  +id : int
+  +producto : Producto
+  +mercado : Mercado
+  +unidad : Unidad
+  +precio : int
+  +tendencia : Tendencia
+  +reportadoPor : String
+  +fecha : DateTime
+  +usuarioId : int?
+}
+
+class PrecioPendiente {
+  +clave : String
+  +usuarioId : int
+  +productoId : int
+  +mercadoId : int
+  +unidadId : int
+  +precio : int
+  +tendencia : Tendencia?
+  +guardadoEn : DateTime
+}
+
+class PreciosSinSenal <<caso de uso>> {
+  +pendientes : List<PrecioPendiente>
+  +nuevaClave() : String
+  +guardar(precio : PrecioPendiente) : Future<void>
+  +enviar(sesion : Sesion) : Future<enviados, rechazados>
+}
+
+enum Tendencia <<enumeration>> {
+  subio
+  igual
+  bajo
+}
+
+Catalogo "1" *-- "*" Producto
+Catalogo "1" *-- "*" Categoria
+Catalogo "1" *-- "*" Unidad
+Catalogo "1" *-- "*" Mercado
+Producto "*" --> "1" Categoria
+RegistroPrecio "*" --> "1" Producto
+RegistroPrecio "*" --> "1" Mercado
+RegistroPrecio "*" --> "1" Unidad
+RegistroPrecio --> "1" Tendencia
+PreciosSinSenal "1" o-- "*" PrecioPendiente : cola en el teléfono
+PreciosSinSenal ..> RegistroPrecio : al volver la señal\nse convierte en
+
+note bottom of PreciosSinSenal
+  HU-12: sin señal el precio queda en el teléfono
+  y sale solo, con la misma clave, al abrir la app,
+  cada 45 segundos y al volver a ella.
+end note
+
+@enduml

@@ -1,0 +1,123 @@
+@startuml 04c-monitoreo
+!include estilo.iuml
+
+left to right direction
+
+class EventoUso <<record>> {
+  +id : Long
+  +tipo : TipoEvento
+  +origen : OrigenEvento
+  +dispositivo : String
+  +idUsuario : Long
+  +idProducto : Long
+  +idMercado : Long
+  +detalle : String
+  +fecha : Instant
+  +{static} LARGO_DETALLE : int
+}
+
+class Calificacion <<record>> {
+  +id : Long
+  +funcionalidad : String
+  +estrellas : int
+  +comentario : String
+  +dispositivo : String
+  +idUsuario : Long
+  +fecha : Instant
+  +{static} MINIMO : int
+  +{static} MAXIMO : int
+}
+
+class Metricas <<record>> {
+  +eventos : long
+  +dispositivos : long
+  +conCuenta : long
+  +porTipo : List<Conteo>
+  +productosConsultados : List<Conteo>
+  +productosCompartidos : List<Conteo>
+  +filtrosUsados : List<Conteo>
+  +porDia : List<Conteo>
+  +calificaciones : List<Puntaje>
+  +comentarios : List<Opinion>
+}
+
+class Conteo <<record>> {
+  +etiqueta : String
+  +veces : long
+}
+class Puntaje <<record>> {
+  +funcionalidad : String
+  +promedio : double
+  +votos : long
+}
+class Opinion <<record>> {
+  +funcionalidad : String
+  +estrellas : int
+  +comentario : String
+  +fecha : Instant
+}
+
+enum TipoEvento <<enumeration>> {
+  ABRIR_APP
+  VER_PRODUCTO
+  BUSCAR
+  FILTRAR
+  COMPARTIR
+  REGISTRAR_PRECIO
+  CORREGIR_PRECIO
+  BORRAR_PRECIO
+  CREAR_PRODUCTO
+  SEGUIR_PRODUCTO
+  ABRIR_AYUDA
+  ABRIR_WHATSAPP
+  INICIAR_SESION
+  CREAR_CUENTA
+  DESCARGAR_INFORME
+}
+enum OrigenEvento <<enumeration>> {
+  APP
+  TABLERO
+  +{static} de(nombre) : Optional<OrigenEvento>
+}
+
+class CasoUsoRegistrarEventos {
+  +{static} MAXIMO_POR_LOTE : int
+  +{static} VENTANA : Duration
+  +ejecutar(eventos) : void
+}
+class CasoUsoCalificar {
+  +ejecutar(calificacion) : Calificacion
+}
+class CasoUsoConsultarMetricas {
+  +{static} TOPE : int
+  +ejecutar(quienPregunta, desde, hasta) : Metricas
+}
+
+interface RepositorioMonitoreo <<interface>> {
+  +guardarEventos(eventos) : void
+  +guardarCalificacion(calificacion) : Calificacion
+  +metricas(desde, hasta, tope) : Metricas
+}
+class PermisoAdministrador <<utility>> {
+  +{static} exigir(usuarios, quien) : void
+}
+interface RepositorioUsuario <<interface>> {
+  +esAdmin(idUsuario) : boolean
+}
+
+EventoUso --> "1" TipoEvento
+EventoUso --> "1" OrigenEvento
+Metricas "1" *-- "*" Conteo
+Metricas "1" *-- "*" Puntaje
+Metricas "1" *-- "*" Opinion
+
+CasoUsoRegistrarEventos ..> RepositorioMonitoreo
+CasoUsoRegistrarEventos ..> EventoUso
+CasoUsoCalificar ..> RepositorioMonitoreo
+CasoUsoCalificar ..> Calificacion
+CasoUsoConsultarMetricas ..> RepositorioMonitoreo
+CasoUsoConsultarMetricas ..> PermisoAdministrador : solo administradores
+PermisoAdministrador ..> RepositorioUsuario
+CasoUsoConsultarMetricas ..> Metricas
+
+@enduml
